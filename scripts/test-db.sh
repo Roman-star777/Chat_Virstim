@@ -14,5 +14,7 @@ trap cleanup EXIT
 PSQL=(psql -h "$DIR" -p "$PORT" -U postgres -d postgres -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -f "$ROOT/tests/db/supabase-stub.sql"
 for f in "$ROOT"/supabase/migrations/*.sql; do "${PSQL[@]}" -f "$f"; done
+# Міграції з даними (години за місяць) додають працівників; перевірки прав чекають порожній список.
+"${PSQL[@]}" -c "truncate public.employee_hours, public.employee_changes, public.employees restart identity cascade"
 "${PSQL[@]}" -f "$ROOT/tests/db/rls-test.sql"
 echo "DB tests: OK"
